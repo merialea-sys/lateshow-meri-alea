@@ -49,14 +49,31 @@ def get_guests():
 @app.route('/appearances' , methods=['POST'])
 def create_appearance():
     data = request.get_json()
-    appearance = Appearance(
+    new_appearance = Appearance(
         rating=data['rating'],
         episode_id=data['episode_id'],
         guest_id=data['guest_id']
     )
-    db.session.add(appearance)
+    db.session.add(new_appearance)
     db.session.commit()
-    response = make_response(appearance.to_dict(), 201)
+
+    response_dict = {
+        "id": new_appearance.id,
+        "rating": new_appearance.rating,
+        "guest_id": new_appearance.guest_id,
+        "episode_id": new_appearance.episode_id,
+        "episode":{
+            "date": new_appearance.episode.date,
+            "id": new_appearance.episode.id,
+            "number": new_appearance.episode.number
+        },
+        "guest":{
+            "id": new_appearance.guest.id,
+            "name": new_appearance.guest.name,
+            "occupation": new_appearance.guest.occupation
+        }
+    }
+    response = make_response(response_dict.to_dict(), 201)
     return response
 
 if __name__ == '__main__':
